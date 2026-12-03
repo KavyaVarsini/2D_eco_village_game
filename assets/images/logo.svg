@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#90E0EF"/>
+      <stop offset="100%" stop-color="#CAF0F8"/>
+    </linearGradient>
+    <linearGradient id="hillGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#74C69D"/>
+      <stop offset="100%" stop-color="#2D6A4F"/>
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="64" r="60" fill="url(#skyGrad)" stroke="#1B4332" stroke-width="5"/>
+  <circle cx="92" cy="34" r="11" fill="#FFD166"/>
+  <path d="M12 84 Q40 58 68 76 Q96 56 116 80 A56 56 0 0 1 12 84 Z" fill="url(#hillGrad)"/>
+  <path d="M38 86 L38 62 L54 48 L70 62 L70 86 Z" fill="#FAF6EE" stroke="#6F4E37" stroke-width="2.5"/>
+  <path d="M34 64 L54 45 L74 64 Z" fill="#2D6A4F" stroke="#1B4332" stroke-width="2.5"/>
+  <rect x="49" y="70" width="10" height="16" rx="2" fill="#8B5E3C"/>
+  <rect x="44" y="55" width="20" height="7" rx="1" fill="#48CAE4" stroke="#1B4332" stroke-width="1.5"/>
+  <path d="M88 86 L88 64" stroke="#6F4E37" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="88" cy="56" r="14" fill="#52B788" stroke="#1B4332" stroke-width="2.5"/>
+  <circle cx="80" cy="60" r="9" fill="#74C69D"/>
+  <path d="M22 98 Q64 88 106 98" fill="none" stroke="#48CAE4" stroke-width="6" stroke-linecap="round"/>
+</svg>

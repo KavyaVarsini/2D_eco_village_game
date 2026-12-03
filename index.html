@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ECO VILLAGE</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/logo.svg" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app">
+    <main id="game-shell" aria-label="Eco Village Game">
+      <!-- Animated Menu Background Canvas -->
+      <canvas id="menu-bg-canvas" width="1200" height="720" aria-hidden="true"></canvas>
+
+      <!-- Main Gameplay Canvas -->
+      <canvas id="game-canvas" width="1200" height="720" class="hidden" aria-label="Eco Village Gameplay Area"></canvas>
+
+      <!-- IN-GAME HUD -->
+      <header id="hud" class="hud hidden" aria-live="polite">
+        <div class="hud-top">
+          <div class="hud-level-group">
+            <span id="hud-level-badge" class="pill pill-forest">LVL 1</span>
+            <h2 id="hud-level-name" class="hud-level-title">Green Beginnings</h2>
+          </div>
+
+          <div class="hud-center-stats">
+            <div id="hud-timer-pill" class="pill pill-timer" title="Time Remaining">
+              <svg viewBox="0 0 24 24" class="hud-mini-svg" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 9v4l2.8 1.8M9.5 3h5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>
+              <span id="hud-timer">02:00</span>
+            </div>
+            <div class="pill pill-score" title="Score">
+              <svg viewBox="0 0 24 24" class="hud-mini-svg" aria-hidden="true"><path fill="#FFB703" stroke="#9A6700" stroke-width="1.3" d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z"/></svg>
+              <span id="hud-score">0</span>
+            </div>
+          </div>
+
+          <div class="hud-actions">
+            <button id="btn-hud-sound" class="icon-btn" type="button" title="Toggle Sound" aria-label="Toggle Sound">
+              <svg id="hud-sound-svg" viewBox="0 0 24 24" class="hud-mini-svg"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>
+            </button>
+            <button id="btn-hud-pause" class="icon-btn" type="button" title="Pause (P / Esc)" aria-label="Pause Game">
+              <svg viewBox="0 0 24 24" class="hud-mini-svg"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="hud-resources-row">
+          <!-- Water -->
+          <div class="res-card" id="res-card-water">
+            <div class="res-head">
+              <span class="res-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" class="svg-icon"><path fill="#219EBC" d="M12 2.2C12 2.2 5 10.1 5 14.8C5 18.8 8.1 21.8 12 21.8C15.9 21.8 19 18.8 19 14.8C19 10.1 12 2.2 12 2.2Z"/><path fill="#90E0EF" d="M9.6 14.5C9.6 16.5 10.7 17.8 12 18.2C10 18.4 8.2 16.9 8.2 14.5C8.2 12.6 9.8 10.2 10.6 9.2C10.1 10.9 9.6 12.9 9.6 14.5Z"/></svg>
+              </span>
+              <span class="res-label">WATER</span>
+              <span id="res-val-water" class="res-value">5/10</span>
+            </div>
+            <div class="res-bar-track"><div id="res-bar-water" class="res-bar-fill fill-water"></div></div>
+          </div>
+
+          <!-- Energy -->
+          <div class="res-card" id="res-card-energy">
+            <div class="res-head">
+              <span class="res-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" class="svg-icon"><path fill="#FFB703" stroke="#9A6700" stroke-width="1" d="M13 2L4.5 13.5H11.2L9.8 22L19.5 10.2H12.7L13 2Z"/></svg>
+              </span>
+              <span class="res-label">ENERGY</span>
+              <span id="res-val-energy" class="res-value">5/10</span>
+            </div>
+            <div class="res-bar-track"><div id="res-bar-energy" class="res-bar-fill fill-energy"></div></div>
+          </div>
+
+          <!-- Food -->
+          <div class="res-card" id="res-card-food">
+            <div class="res-head">
+              <span class="res-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" class="svg-icon"><circle cx="12" cy="13.5" r="7" fill="#FB8500"/><path d="M12 6.5C12 4.5 14 3 16 3" stroke="#2D6A4F" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="14.5" cy="5.5" rx="2.5" ry="1.3" fill="#52B788" transform="rotate(-20 14.5 5.5)"/></svg>
+              </span>
+              <span class="res-label">FOOD</span>
+              <span id="res-val-food" class="res-value">5/10</span>
+            </div>
+            <div class="res-bar-track"><div id="res-bar-food" class="res-bar-fill fill-food"></div></div>
+          </div>
+
+          <!-- Environment -->
+          <div class="res-card" id="res-card-env">
+            <div class="res-head">
+              <span class="res-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" class="svg-icon"><path fill="#2D6A4F" d="M19.5 4.5C12 4.5 6 8.8 5.5 16.5C5.4 17.8 6.4 19 7.8 19C14.8 19 19.5 13.5 19.5 4.5Z"/><path stroke="#B7E4C7" stroke-width="1.6" stroke-linecap="round" d="M6.5 18C9.5 14.5 13 11 17 7.5"/></svg>
+              </span>
+              <span class="res-label">ECO HEALTH</span>
+              <span id="res-val-env" class="res-value">90%</span>
+            </div>
+            <div class="res-bar-track"><div id="res-bar-env" class="res-bar-fill fill-env"></div><div id="res-threshold-env" class="res-threshold-mark"></div></div>
+          </div>
+
+          <!-- Pollution -->
+          <div class="res-card" id="res-card-pollution">
+            <div class="res-head">
+              <span class="res-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" class="svg-icon"><path fill="#6D597A" d="M7 18H17.5C19.4 18 21 16.4 21 14.5C21 12.7 19.6 11.2 17.8 11C17.2 8.2 14.7 6 11.7 6C8.5 6 6 8.5 5.8 11.6C4.2 12.1 3 13.5 3 15.2C3 16.8 4.3 18 7 18Z"/></svg>
+              </span>
+              <span class="res-label">POLLUTION</span>
+              <span id="res-val-pollution" class="res-value">0%</span>
+            </div>
+            <div class="res-bar-track"><div id="res-bar-pollution" class="res-bar-fill fill-pollution"></div><div id="res-threshold-pollution" class="res-threshold-mark"></div></div>
+          </div>
+        </div>
+
+        <!-- Backpack & Goals -->
+        <aside class="hud-side-panel">
+          <div class="hud-backpack" id="hud-backpack">
+            <span class="bp-title">Bag <span id="bp-count">0/5</span></span>
+            <span id="bp-items" class="bp-items">Empty</span>
+          </div>
+          <div class="hud-objectives" id="hud-objectives-box">
+            <div class="obj-header">
+              <span>Goals</span>
+              <button id="btn-toggle-obj" class="obj-toggle" type="button" aria-label="Toggle Goals">▾</button>
+            </div>
+            <ul id="hud-objectives-list" class="obj-list"></ul>
+          </div>
+        </aside>
+
+        <!-- In-game Status Toast -->
+        <div id="hud-toast" class="hud-toast hidden"></div>
+      </header>
+
+      <!-- MOBILE TOUCH CONTROLS -->
+      <div id="touch-controls" class="touch-controls hidden" aria-label="Touch Controls">
+        <div class="dpad" id="touch-dpad">
+          <button class="dpad-btn dpad-up" data-dir="up" type="button" aria-label="Move Up">▲</button>
+          <button class="dpad-btn dpad-left" data-dir="left" type="button" aria-label="Move Left">◀</button>
+          <div class="dpad-center"></div>
+          <button class="dpad-btn dpad-right" data-dir="right" type="button" aria-label="Move Right">▶</button>
+          <button class="dpad-btn dpad-down" data-dir="down" type="button" aria-label="Move Down">▼</button>
+        </div>
+        <div class="touch-actions">
+          <button id="btn-touch-station" class="action-btn action-e" type="button">
+            <span class="action-key">E</span>
+            <span class="action-text">STATION</span>
+          </button>
+          <button id="btn-touch-interact" class="action-btn action-space" type="button">
+            <span class="action-key">ACT</span>
+            <span class="action-text">COLLECT</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SCREEN 1: MAIN MENU -->
+      <section id="screen-main-menu" class="screen active">
+        <div class="menu-card">
+          <div class="brand-header">
+            <img src="assets/images/logo.svg" alt="Eco Village Logo" class="brand-logo" />
+            <div>
+              <h1 class="brand-title">ECO VILLAGE</h1>
+              <p class="brand-subtitle">Build Green. Live Clean. Protect Tomorrow.</p>
+            </div>
+          </div>
+
+          <div class="best-score-banner">
+            <div class="best-stat">
+              <span class="best-label">BEST SCORE</span>
+              <span id="menu-best-score" class="best-value">0</span>
+            </div>
+            <div class="best-divider"></div>
+            <div class="best-stat">
+              <span class="best-label">STARS</span>
+              <span id="menu-best-stars" class="best-value">0 / 9 ★</span>
+            </div>
+          </div>
+
+          <nav class="menu-buttons" aria-label="Main Menu">
+            <button id="btn-start-game" class="btn btn-primary btn-lg" type="button">Play</button>
+            <div class="menu-row-2">
+              <button id="btn-level-select" class="btn btn-secondary" type="button">Levels</button>
+              <button id="btn-how-to-play" class="btn btn-secondary" type="button">How to Play</button>
+            </div>
+            <div class="menu-row-2">
+              <button id="btn-menu-sound" class="btn btn-outline" type="button">
+                <span id="menu-sound-icon"></span><span id="menu-sound-label">Sound: ON</span>
+              </button>
+              <button id="btn-settings" class="btn btn-outline" type="button">Settings</button>
+            </div>
+          </nav>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: HOW TO PLAY -->
+      <section id="screen-how-to-play" class="screen">
+        <div class="panel-card panel-wide">
+          <div class="panel-header">
+            <h2>How to Play</h2>
+            <button class="btn btn-sm btn-outline btn-back-menu" type="button">Back</button>
+          </div>
+          <div class="howto-grid">
+            <article class="howto-card">
+              <h3>Goal</h3>
+              <p>Keep your village supplied with clean water, fresh food, and renewable energy before the timer hits zero.</p>
+            </article>
+            <article class="howto-card">
+              <h3>Controls</h3>
+              <ul class="key-list">
+                <li><kbd>WASD</kbd> / <kbd>Arrows</kbd> — Move</li>
+                <li><kbd>Space</kbd> — Collect, plant trees, scrub spills</li>
+                <li><kbd>E</kbd> — Deliver &amp; activate stations</li>
+                <li><kbd>P</kbd> / <kbd>Esc</kbd> — Pause</li>
+                <li>Touch D-Pad &amp; buttons on mobile</li>
+              </ul>
+            </article>
+            <article class="howto-card">
+              <h3>Stations &amp; Balance</h3>
+              <p>Carry up to 5 items. Drop Water at the Water Tank and Food at the Food Barn. Trigger Solar &amp; Wind stations with <kbd>E</kbd>. Delivering into a full bar wastes stock and costs points.</p>
+            </article>
+            <article class="howto-card">
+              <h3>Eco Health &amp; Hazards</h3>
+              <p>Dodge smog clouds, saw bots, and toxic barrels. Plant saplings on soil plots and scrub toxic zones to raise Eco Health and drop Pollution.</p>
+            </article>
+            <article class="howto-card">
+              <h3>Stages &amp; Stars</h3>
+              <p>Clear each stage to unlock the next. Fast finishes, high Eco Health, and clean runs earn up to 3 stars.</p>
+            </article>
+            <article class="howto-card">
+              <h3>Win &amp; Lose</h3>
+              <p><strong>Win:</strong> Hit every goal on time within the Eco &amp; Pollution limits.<br/><strong>Lose:</strong> Time runs out, Eco Health drops too low, or Pollution overflows.</p>
+            </article>
+          </div>
+          <div class="panel-footer">
+            <button id="btn-howto-play-now" class="btn btn-primary" type="button">Start Playing</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: LEVEL SELECTION -->
+      <section id="screen-level-select" class="screen">
+        <div class="panel-card panel-wide">
+          <div class="panel-header">
+            <h2>Select Stage</h2>
+            <button class="btn btn-sm btn-outline btn-back-menu" type="button">Main Menu</button>
+          </div>
+          <div id="level-cards-container" class="level-grid"></div>
+        </div>
+      </section>
+
+      <!-- SCREEN 4: LEVEL INTRODUCTION -->
+      <section id="screen-level-intro" class="screen">
+        <div class="panel-card panel-medium">
+          <div class="intro-badge-row">
+            <span id="intro-level-badge" class="pill pill-forest">STAGE 1</span>
+            <span id="intro-difficulty-badge" class="pill pill-mint">Easy</span>
+            <span id="intro-timer-badge" class="pill pill-sky">02:00</span>
+          </div>
+          <h2 id="intro-title" class="intro-title">Green Beginnings</h2>
+          <p id="intro-theme" class="intro-theme"></p>
+          <div class="intro-box">
+            <h4>Briefing</h4>
+            <p id="intro-learning"></p>
+          </div>
+          <div class="intro-box">
+            <h4>Stage Goals</h4>
+            <ul id="intro-objectives" class="intro-obj-list"></ul>
+          </div>
+          <div class="intro-actions">
+            <button id="btn-intro-back" class="btn btn-outline" type="button">Levels</button>
+            <button id="btn-begin-level" class="btn btn-primary btn-lg" type="button">Start Stage</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 5: SETTINGS -->
+      <section id="screen-settings" class="screen">
+        <div class="panel-card panel-small">
+          <div class="panel-header">
+            <h2>Settings</h2>
+            <button class="btn btn-sm btn-outline btn-back-menu" type="button">Back</button>
+          </div>
+          <div class="settings-list">
+            <div class="setting-row">
+              <label for="setting-sound-toggle">Sound Effects</label>
+              <button id="setting-sound-toggle" class="btn btn-sm btn-secondary" type="button">ON</button>
+            </div>
+            <div class="setting-row">
+              <label for="setting-volume">Volume (<span id="setting-volume-val">75%</span>)</label>
+              <input id="setting-volume" type="range" min="0" max="100" value="75" />
+            </div>
+            <div class="setting-row">
+              <label for="setting-touch-mode">Touch Controls</label>
+              <select id="setting-touch-mode">
+                <option value="auto">Auto</option>
+                <option value="on">Always On</option>
+                <option value="off">Off</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <label for="setting-particles">Particles</label>
+              <select id="setting-particles">
+                <option value="high">High</option>
+                <option value="standard">Low</option>
+              </select>
+            </div>
+            <div class="setting-row setting-danger">
+              <span>Save Data</span>
+              <button id="btn-reset-progress" class="btn btn-sm btn-danger" type="button">Reset</button>
+            </div>
+            <p id="reset-confirm-msg" class="reset-msg hidden">Click again to erase all saved scores and unlocks.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 6: PAUSE OVERLAY -->
+      <section id="screen-pause" class="screen modal-backdrop">
+        <div class="panel-card panel-small text-center">
+          <h2>Paused</h2>
+          <p class="muted-text">Game paused. Ready when you are.</p>
+          <div class="modal-btn-stack">
+            <button id="btn-resume" class="btn btn-primary" type="button">Resume</button>
+            <button id="btn-pause-restart" class="btn btn-secondary" type="button">Restart Stage</button>
+            <button id="btn-pause-sound" class="btn btn-outline" type="button">Sound: ON</button>
+            <button id="btn-pause-menu" class="btn btn-outline" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 7: LEVEL COMPLETED -->
+      <section id="screen-level-complete" class="screen modal-backdrop">
+        <div class="panel-card panel-medium text-center">
+          <div class="confetti-badge">STAGE CLEAR</div>
+          <h2 id="complete-title">Green Beginnings Cleared!</h2>
+          <div id="complete-stars" class="stars-display" aria-label="Stars Earned">★★★</div>
+          <p id="complete-rating-text" class="rating-subtitle">Great run!</p>
+          <div class="score-breakdown" id="complete-breakdown"></div>
+          <div class="modal-btn-row">
+            <button id="btn-complete-menu" class="btn btn-outline" type="button">Main Menu</button>
+            <button id="btn-complete-replay" class="btn btn-secondary" type="button">Replay</button>
+            <button id="btn-next-level" class="btn btn-primary" type="button">Next Stage</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 8: GAME OVER -->
+      <section id="screen-game-over" class="screen modal-backdrop">
+        <div class="panel-card panel-small text-center">
+          <div class="gameover-badge">STAGE FAILED</div>
+          <h2>Game Over</h2>
+          <p id="gameover-reason" class="gameover-reason">Time ran out.</p>
+          <div class="gameover-stats">
+            <div><span>Score</span><strong id="gameover-score">0</strong></div>
+            <div><span>Eco Health</span><strong id="gameover-eco">0%</strong></div>
+            <div><span>Pollution</span><strong id="gameover-pollution">0%</strong></div>
+          </div>
+          <div class="modal-btn-stack">
+            <button id="btn-retry-level" class="btn btn-primary" type="button">Retry Stage</button>
+            <button id="btn-gameover-menu" class="btn btn-outline" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 9: FINAL VICTORY -->
+      <section id="screen-final-victory" class="screen modal-backdrop">
+        <div class="panel-card panel-wide text-center victory-card">
+          <div class="confetti-badge">ALL STAGES CLEARED</div>
+          <h2 class="victory-heading">CONGRATULATIONS! YOU ARE AN ECO GUARDIAN!</h2>
+          <p class="victory-sub">The Eco Village is thriving and clean.</p>
+
+          <div class="victory-summary-grid">
+            <div class="victory-stat-box">
+              <span class="v-label">Total Score</span>
+              <strong id="victory-total-score" class="v-value">0</strong>
+            </div>
+            <div class="victory-stat-box">
+              <span class="v-label">Impact Avoided</span>
+              <strong id="victory-impact" class="v-value">0%</strong>
+            </div>
+            <div class="victory-stat-box">
+              <span class="v-label">Resources Delivered</span>
+              <strong id="victory-resources" class="v-value">0</strong>
+            </div>
+            <div class="victory-stat-box">
+              <span class="v-label">Rank</span>
+              <strong id="victory-rating" class="v-value">Eco Guardian</strong>
+            </div>
+          </div>
+
+          <div id="victory-levels-summary" class="victory-levels-row"></div>
+
+          <div class="modal-btn-row">
+            <button id="btn-victory-menu" class="btn btn-outline" type="button">Main Menu</button>
+            <button id="btn-play-again" class="btn btn-primary btn-lg" type="button">Play Again</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Game Modules -->
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/collision.js"></script>
+  <script defer src="js/resources.js"></script>
+  <script defer src="js/levels.js"></script>
+  <script defer src="js/player.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/game.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>
