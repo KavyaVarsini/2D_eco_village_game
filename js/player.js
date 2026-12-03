@@ -79,10 +79,11 @@ window.EcoVillage.Player = class Player {
     const mag = Math.hypot(dx, dy);
 
     if (mag > 0.01) {
+      const throttle = Math.min(1, mag * 1.25);
       dx /= mag;
       dy /= mag;
-      this.vx = dx * this.speed;
-      this.vy = dy * this.speed;
+      this.vx = dx * this.speed * throttle;
+      this.vy = dy * this.speed * throttle;
       this.facingX = dx;
       this.facingY = dy;
       this.isMoving = true;

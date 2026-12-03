@@ -24,7 +24,7 @@ Play as an eco-village explorer keeping village supplies balanced while protecti
 
 | Action | Desktop | Mobile |
 | :--- | :--- | :--- |
-| Move Explorer | `WASD` or `Arrow Keys` | On-screen D-Pad |
+| Move Explorer | `WASD` or `Arrow Keys` | On-screen Analog Joystick |
 | Collect / Plant Tree / Clean Zone | `Space` | `ACT` button |
 | Deliver / Activate Station | `E` | `STATION` button |
 | Pause / Resume | `P` or `Esc` | Pause icon |

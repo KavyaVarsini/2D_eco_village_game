@@ -25,11 +25,15 @@ window.EcoVillage.UIManager = class UIManager {
       FINAL_VICTORY: document.getElementById("screen-final-victory")
     };
 
+    this.gameShell = document.getElementById("game-shell");
     this.menuCanvas = document.getElementById("menu-bg-canvas");
     this.gameCanvas = document.getElementById("game-canvas");
     this.hud = document.getElementById("hud");
     this.touchControls = document.getElementById("touch-controls");
+    this.touchActBtn = document.getElementById("btn-touch-interact");
+    this.touchActLabel = document.getElementById("touch-act-label");
     this.toastEl = document.getElementById("hud-toast");
+    this.resetJoystick = () => {};
 
     // Cached HUD element references
     this.dom = {
@@ -250,41 +254,74 @@ window.EcoVillage.UIManager = class UIManager {
 
   bindTouchControls() {
     const g = this.game;
-    const activeDirs = new Set();
+    const zone = document.getElementById("joystick-zone");
+    const base = document.getElementById("joystick-base");
+    const knob = document.getElementById("joystick-knob");
 
-    const updateDir = () => {
-      let x = 0;
-      let y = 0;
-      if (activeDirs.has("left")) x -= 1;
-      if (activeDirs.has("right")) x += 1;
-      if (activeDirs.has("up")) y -= 1;
-      if (activeDirs.has("down")) y += 1;
-      g.touchDir = { x, y };
+    let activePointerId = null;
+
+    const resetStick = () => {
+      activePointerId = null;
+      g.touchDir = { x: 0, y: 0 };
+      if (knob) knob.style.transform = "translate(0px, 0px)";
+    };
+    this.resetJoystick = resetStick;
+
+    const updateStick = (clientX, clientY) => {
+      if (!base || !knob) return;
+      const rect = base.getBoundingClientRect();
+      const cx = rect.left + rect.width * 0.5;
+      const cy = rect.top + rect.height * 0.5;
+      const maxDist = Math.max(24, rect.width * 0.38);
+
+      let dx = clientX - cx;
+      let dy = clientY - cy;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist > maxDist) {
+        dx = (dx / dist) * maxDist;
+        dy = (dy / dist) * maxDist;
+      }
+
+      knob.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+
+      const norm = Math.min(1, dist / maxDist);
+      if (norm < 0.14) {
+        g.touchDir = { x: 0, y: 0 };
+      } else {
+        const len = Math.hypot(dx, dy) || 1;
+        g.touchDir = { x: (dx / len) * norm, y: (dy / len) * norm };
+      }
     };
 
-    document.querySelectorAll(".dpad-btn").forEach((btn) => {
-      const dir = btn.dataset.dir;
-      const start = (e) => {
+    if (zone) {
+      zone.addEventListener("pointerdown", (e) => {
         e.preventDefault();
-        activeDirs.add(dir);
-        btn.classList.add("active");
-        updateDir();
-      };
-      const end = (e) => {
+        activePointerId = e.pointerId;
+        if (typeof zone.setPointerCapture === "function") {
+          try { zone.setPointerCapture(e.pointerId); } catch {}
+        }
+        updateStick(e.clientX, e.clientY);
+      });
+
+      zone.addEventListener("pointermove", (e) => {
+        if (e.pointerId !== activePointerId) return;
         e.preventDefault();
-        activeDirs.delete(dir);
-        btn.classList.remove("active");
-        updateDir();
+        updateStick(e.clientX, e.clientY);
+      });
+
+      const onEnd = (e) => {
+        if (e.pointerId !== activePointerId) return;
+        e.preventDefault();
+        resetStick();
       };
-      btn.addEventListener("pointerdown", start);
-      btn.addEventListener("pointerup", end);
-      btn.addEventListener("pointercancel", end);
-      btn.addEventListener("pointerleave", end);
-    });
+      zone.addEventListener("pointerup", onEnd);
+      zone.addEventListener("pointercancel", onEnd);
+    }
 
     document.getElementById("btn-touch-interact").addEventListener("pointerdown", (e) => {
       e.preventDefault();
-      if (g.state === "PLAYING") g.handleInteractSpace();
+      if (g.state === "PLAYING") g.handleSmartAction();
     });
 
     document.getElementById("btn-touch-station").addEventListener("pointerdown", (e) => {
@@ -306,7 +343,9 @@ window.EcoVillage.UIManager = class UIManager {
     this.menuCanvas.classList.toggle("hidden", inGameplay);
     this.gameCanvas.classList.toggle("hidden", !inGameplay);
     this.hud.classList.toggle("hidden", state !== "PLAYING" && state !== "PAUSED");
+    if (this.gameShell) this.gameShell.classList.toggle("playing-mode", inGameplay);
 
+    if (state !== "PLAYING") this.resetJoystick();
     this.updateTouchVisibility(state);
   }
 
@@ -549,6 +588,16 @@ window.EcoVillage.UIManager = class UIManager {
     if (c.objHtml !== objHtml) {
       c.objHtml = objHtml;
       this.dom.objList.innerHTML = objHtml;
+    }
+
+    // Update mobile smart action button cue
+    const nextMobileLabel = game.nearestPrompt ? game.nearestPrompt.mobileLabel : "COLLECT";
+    const hasTarget = Boolean(game.nearestPrompt && game.nearestPrompt.mobileLabel !== "WAIT");
+    if (c.mobileLabel !== nextMobileLabel || c.hasTarget !== hasTarget) {
+      c.mobileLabel = nextMobileLabel;
+      c.hasTarget = hasTarget;
+      if (this.touchActLabel) this.touchActLabel.textContent = nextMobileLabel;
+      if (this.touchActBtn) this.touchActBtn.classList.toggle("has-target", hasTarget);
     }
   }
 

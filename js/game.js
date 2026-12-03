@@ -434,6 +434,33 @@ window.EcoVillage.Game = class Game {
     }
   }
 
+  /**
+   * Unified context-aware action for mobile touch play (collect, plant, clean, or station).
+   */
+  handleSmartAction() {
+    const pZone = this.findNearest(this.pollutionZones, (z) => !z.cleaned, 56);
+    if (pZone) {
+      this.handleInteractSpace();
+      return;
+    }
+    const plot = this.findNearest(this.treePlots, (p) => !p.planted, 48);
+    if (plot) {
+      this.handleInteractSpace();
+      return;
+    }
+    const item = this.findNearest(this.collectibles, () => true, 48);
+    if (item && this.player.canCarry()) {
+      this.handleInteractSpace();
+      return;
+    }
+    const station = this.findNearest(this.stations, () => true, 72);
+    if (station) {
+      this.handleStationE();
+      return;
+    }
+    this.handleInteractSpace();
+  }
+
   handleStationE() {
     const station = this.findNearest(this.stations, () => true, 72);
     if (!station) {
@@ -578,28 +605,29 @@ window.EcoVillage.Game = class Game {
 
   computeNearestPrompt() {
     const pZone = this.findNearest(this.pollutionZones, (z) => !z.cleaned, 56);
-    if (pZone) return { x: pZone.x, y: pZone.y, text: "[SPACE] Scrub Pollution" };
+    if (pZone) return { x: pZone.x, y: pZone.y, text: "[SPACE] Scrub Pollution", mobileLabel: "CLEAN" };
 
     const plot = this.findNearest(this.treePlots, (p) => !p.planted, 48);
-    if (plot) return { x: plot.x, y: plot.y, text: "[SPACE] Plant Tree" };
+    if (plot) return { x: plot.x, y: plot.y, text: "[SPACE] Plant Tree", mobileLabel: "PLANT" };
 
     const item = this.findNearest(this.collectibles, () => true, 48);
     if (item) {
       return {
         x: item.x,
         y: item.y,
-        text: item.type === "water" ? "[SPACE] Collect Water" : "[SPACE] Harvest Food"
+        text: item.type === "water" ? "[SPACE] Collect Water" : "[SPACE] Harvest Food",
+        mobileLabel: "GRAB"
       };
     }
 
     const station = this.findNearest(this.stations, () => true, 72);
     if (station) {
-      if (station.type === "water_tank") return { x: station.x, y: station.y, text: "[E] Deliver Water" };
-      if (station.type === "food_barn") return { x: station.x, y: station.y, text: "[E] Deliver Food" };
+      if (station.type === "water_tank") return { x: station.x, y: station.y, text: "[E] Deliver Water", mobileLabel: "DELIVER" };
+      if (station.type === "food_barn") return { x: station.x, y: station.y, text: "[E] Deliver Food", mobileLabel: "DELIVER" };
       if (station.cooldownTimer > 0) {
-        return { x: station.x, y: station.y, text: `Recharging ${Math.ceil(station.cooldownTimer)}s` };
+        return { x: station.x, y: station.y, text: `Recharging ${Math.ceil(station.cooldownTimer)}s`, mobileLabel: "WAIT" };
       }
-      return { x: station.x, y: station.y, text: `[E] Activate ${station.label}` };
+      return { x: station.x, y: station.y, text: `[E] Activate ${station.label}`, mobileLabel: "ACTIVATE" };
     }
     return null;
   }

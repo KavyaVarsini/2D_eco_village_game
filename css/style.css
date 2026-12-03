@@ -41,16 +41,19 @@ html,
 body {
   width: 100%;
   height: 100%;
+  height: 100dvh;
   overflow: hidden;
   font-family: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
   background: #173a2b;
   color: var(--text-main);
   user-select: none;
+  overscroll-behavior: none;
 }
 
 #app {
   width: 100%;
   height: 100%;
+  height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -66,7 +69,7 @@ body {
   aspect-ratio: 5 / 3;
   border-radius: var(--radius-lg);
   overflow: hidden;
-  background: #8fd9a8;
+  background: #173a2b;
   box-shadow: var(--shadow-lg), 0 0 0 3px #1b4332;
 }
 
@@ -76,6 +79,7 @@ body {
   inset: 0;
   width: 100%;
   height: 100%;
+  object-fit: contain;
   display: block;
 }
 
@@ -1029,7 +1033,7 @@ kbd {
 }
 
 /* ==========================================================================
-   TOUCH CONTROLS
+   TOUCH CONTROLS (Analog Virtual Joystick + Smart Action)
    ========================================================================== */
 
 .touch-controls {
@@ -1037,58 +1041,80 @@ kbd {
   inset: 0;
   pointer-events: none;
   z-index: 15;
-}
-
-.dpad {
-  position: absolute;
-  left: 16px;
-  bottom: 16px;
-  width: 132px;
-  height: 132px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(3, 1fr);
-  gap: 4px;
-  pointer-events: auto;
-}
-
-.dpad-btn {
-  border: 2px solid rgba(255, 255, 255, 0.85);
-  border-radius: 12px;
-  background: rgba(27, 67, 50, 0.72);
-  color: #fff;
-  font-size: 1rem;
-  font-weight: 900;
-  cursor: pointer;
   touch-action: none;
 }
 
-.dpad-btn.active,
-.dpad-btn:active {
-  background: #52b788;
-  color: var(--forest-dark);
+.joystick-zone {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  width: 148px;
+  height: 148px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  touch-action: none;
 }
 
-.dpad-up { grid-column: 2; grid-row: 1; }
-.dpad-left { grid-column: 1; grid-row: 2; }
-.dpad-center { grid-column: 2; grid-row: 2; border-radius: 50%; background: rgba(255, 255, 255, 0.2); }
-.dpad-right { grid-column: 3; grid-row: 2; }
-.dpad-down { grid-column: 2; grid-row: 3; }
+.joystick-base {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: rgba(27, 67, 50, 0.55);
+  border: 3px solid rgba(255, 253, 247, 0.72);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+}
+
+.joystick-ring {
+  position: absolute;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px dashed rgba(216, 243, 220, 0.45);
+  pointer-events: none;
+}
+
+.joystick-knob {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: #74c69d;
+  border: 3px solid #fffdf7;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+  transform: translate(0px, 0px);
+}
+
+.touch-hint {
+  margin-top: 4px;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: rgba(255, 253, 247, 0.85);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
 
 .touch-actions {
   position: absolute;
   right: 16px;
   bottom: 18px;
   display: flex;
-  gap: 10px;
+  align-items: flex-end;
+  gap: 12px;
   pointer-events: auto;
+  touch-action: none;
 }
 
 .action-btn {
-  width: 68px;
-  height: 68px;
   border-radius: 50%;
-  border: 2.5px solid rgba(255, 255, 255, 0.85);
+  border: 3px solid rgba(255, 253, 247, 0.9);
   color: #fff;
   display: flex;
   flex-direction: column;
@@ -1100,21 +1126,38 @@ kbd {
   touch-action: none;
 }
 
-.action-space { background: rgba(45, 106, 79, 0.88); }
-.action-e { background: rgba(33, 158, 188, 0.88); }
+.action-space {
+  width: 84px;
+  height: 84px;
+  background: #2d6a4f;
+}
+
+.action-space.has-target {
+  background: #fb8500;
+  border-color: #fff9db;
+  transform: scale(1.05);
+}
+
+.action-e {
+  width: 60px;
+  height: 60px;
+  background: #219ebc;
+}
 
 .action-btn:active {
-  transform: scale(0.94);
+  transform: scale(0.93);
 }
 
 .action-key {
-  font-size: 0.95rem;
+  font-size: 1rem;
   font-weight: 900;
+  line-height: 1.05;
 }
 
 .action-text {
-  font-size: 0.6rem;
+  font-size: 0.64rem;
   font-weight: 800;
+  letter-spacing: 0.03em;
 }
 
 @media (max-width: 900px) {
@@ -1139,12 +1182,94 @@ kbd {
   .hud-level-title { display: none; }
 }
 
+/* Portrait Mobile: Clean stacked layout so canvas is NEVER squished or covered by thumbs */
+@media (max-width: 768px) and (orientation: portrait) {
+  #game-shell.playing-mode {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: #173a2b;
+  }
+
+  #game-shell.playing-mode #game-canvas {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 5 / 3;
+    flex-shrink: 0;
+    border-top: 2px solid #2d6a4f;
+    border-bottom: 2px solid #2d6a4f;
+  }
+
+  #game-shell.playing-mode #hud {
+    position: relative;
+    inset: auto;
+    flex-shrink: 0;
+    background: #1b4332;
+    padding: 8px 8px 6px;
+    gap: 5px;
+  }
+
+  #game-shell.playing-mode .hud-side-panel {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 100%;
+    width: 100%;
+  }
+
+  #game-shell.playing-mode .hud-objectives {
+    flex: 1;
+    max-height: 76px;
+    overflow-y: auto;
+  }
+
+  #game-shell.playing-mode .hud-toast {
+    position: fixed;
+    bottom: 185px;
+    z-index: 18;
+  }
+
+  #game-shell.playing-mode #touch-controls {
+    position: relative;
+    inset: auto;
+    flex: 1;
+    min-height: 155px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 18px;
+    background: linear-gradient(180deg, #1b4332 0%, #122d21 100%);
+  }
+
+  #game-shell.playing-mode .joystick-zone,
+  #game-shell.playing-mode .touch-actions {
+    position: static;
+  }
+}
+
+/* Landscape Mobile: Ultra-compact HUD so gameplay area stays wide open */
+@media (max-height: 520px) and (orientation: landscape) {
+  .hud { padding: 6px 10px; gap: 4px; }
+  .hud-resources-row { gap: 5px; }
+  .res-card { padding: 3px 6px 4px; }
+  .res-label, .hud-level-title { display: none; }
+  .hud-side-panel { max-width: 175px; }
+  .joystick-zone { width: 122px; height: 122px; left: 10px; bottom: 8px; }
+  .joystick-base { width: 100px; height: 100px; }
+  .joystick-knob { width: 42px; height: 42px; }
+  .touch-actions { right: 12px; bottom: 10px; }
+  .action-space { width: 72px; height: 72px; }
+  .action-e { width: 52px; height: 52px; }
+}
+
 @media (max-width: 600px) {
   .menu-card,
-  .panel-card { padding: 18px 16px; }
+  .panel-card {
+    padding: 16px 14px;
+    max-height: 92dvh;
+  }
   .menu-row-2 { grid-template-columns: 1fr; }
-  .hud-side-panel { max-width: 195px; }
-  .dpad { width: 112px; height: 112px; left: 10px; bottom: 10px; }
-  .touch-actions { right: 10px; bottom: 12px; }
-  .action-btn { width: 58px; height: 58px; }
+  .btn { min-height: 44px; }
 }
